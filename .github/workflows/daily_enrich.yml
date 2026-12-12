@@ -1,0 +1,30 @@
+name: Daily GTM Account Enrichment
+
+on:
+  schedule:
+    # Runs automatically every day at 9:00 AM IST (3:30 AM UTC)
+    - cron: '30 3 * * *'
+  # Adds a manual "Run workflow" button on GitHub for live demos
+  workflow_dispatch:
+
+jobs:
+  enrich-and-sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run GTM enrichment and HubSpot sync
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          HUBSPOT_ACCESS_TOKEN: ${{ secrets.HUBSPOT_ACCESS_TOKEN }}
+        run: python enrich_and_sync.py
